@@ -1,0 +1,94 @@
+@startuml
+' Simple domain class diagram for Car-wash app
+' Focused on main domain classes (readable/simplified)
+
+skinparam classAttributeIconSize 0
+
+class User {
+  - id: int
+  - email: string
+  - passwordHash: string
+  - fullName: string
+  - phone: string
+  - createdAt: DateTime
+  + register(): bool
+  + login(password: string): bool
+  + updateProfile(...): bool
+}
+
+class Admin {
+  - adminId: int
+  - role: string
+  + login(password: string): bool
+  + manageUsers(): void
+  + manageEnquiries(): void
+}
+
+class Booking {
+  - id: int
+  - userId: int
+  - washingPointId: int
+  - serviceId: int
+  - bookingDate: DateTime
+  - status: string
+  + create(): bool
+  + cancel(): bool
+  + reschedule(newDate: DateTime): bool
+}
+
+class Location {
+  - id: int
+  - name: string
+  - address: string
+  - lat: float
+  - lng: float
+  + getNearby(lat: float, lng: float, radiusKm: float): List<Location>
+}
+
+class WashingPoint {
+  - id: int
+  - locationId: int
+  - name: string
+  - address: string
+  - isActive: bool
+  + getServices(): List<Service>
+  + activate(): void
+  + deactivate(): void
+}
+
+class Service {
+  - id: int
+  - washingPointId: int
+  - name: string
+  - price: decimal
+  - durationMinutes: int
+  + getPrice(): decimal
+}
+
+class Enquiry {
+  - id: int
+  - fullName: string
+  - email: string
+  - subject: string
+  - message: string
+  - createdAt: DateTime
+  - status: string
+  + respond(message: string): bool
+}
+
+' Relationships (assumptions / simplified)
+User "1" -- "*" Booking : places
+Booking --> WashingPoint : at
+Booking --> Service : for
+WashingPoint "*" -- "1" Location : located at
+WashingPoint "1" -- "*" Service : offers
+Admin --|> User : extends (admin is a user with privileges)
+Admin "1" -- "*" Enquiry : handles
+
+' Notes
+note top of User
+  These classes are a simplified domain model inferred
+  from the project structure and common functionality.
+end note
+
+@enduml
